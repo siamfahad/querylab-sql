@@ -2,7 +2,7 @@
 
 A browser-native SQLite workbench for writing and executing SQL, exploring relational databases, and exporting results. Built in React and TypeScript; the database executes locally using SQLite compiled to WebAssembly.
 
-**Live application:** https://querylab-sql.vercel.app
+**Live application:** https://querylab-workbench.vercel.app
 
 ## Features
 
@@ -40,7 +40,7 @@ npm test
 npm run build
 ```
 
-Node.js 22+ is recommended. Deploy using Vite on Vercel (build command `npm run build`, output `dist`).
+Node.js 22+ is recommended. Vercel is linked to the main branch and runs `npm test && npm run build` before publishing to `dist`. No paid database or API key is required.
 
 ## Constraints
 

@@ -13,9 +13,11 @@
   },
   "dependencies": {
     "@codemirror/lang-sql": "6.10.0",
-    "@uiw/react-codemirror": "4.25.2",
-    "@codemirror/view": "6.38.1",
+    "@codemirror/language": "6.13.1",
     "@codemirror/state": "6.5.2",
+    "@codemirror/view": "6.38.1",
+    "@lezer/highlight": "1.2.5",
+    "@uiw/react-codemirror": "4.25.2",
     "lucide-react": "0.468.0",
     "react": "19.1.1",
     "react-dom": "19.1.1",
@@ -30,5 +32,7 @@
     "vite": "6.3.6",
     "vitest": "3.2.4"
   },
-  "engines": {"node": ">=22"}
+  "engines": {
+    "node": ">=22"
+  }
 }

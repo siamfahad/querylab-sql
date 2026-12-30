@@ -2,6 +2,8 @@ import { useState,useEffect,useMemo,useRef, type ChangeEvent } from 'react'
 import CodeMirror from '@uiw/react-codemirror'
 import {sql,SQLite} from '@codemirror/lang-sql'
 import {EditorView,keymap} from '@codemirror/view'
+import {HighlightStyle,syntaxHighlighting} from '@codemirror/language'
+import {tags} from '@lezer/highlight'
 import {Database,ChevronDown,ChevronRight,Table2,FileCode2,Code2,Braces,Play,Square,Plus,X,Download,Upload,RefreshCcw,CheckCircle2,AlertCircle,Clock,Search,BarChart3,Rows3,Terminal,ChevronsUpDown,ArrowUpRight,FileSpreadsheet,KeyRound,Info,Menu} from 'lucide-react'
 import {EngineClient,EngineError} from './engineClient'
 import {EXAMPLES,STARTER_QUERY} from './sample'
@@ -29,6 +31,17 @@ const editorTheme=EditorView.theme({
   '.cm-tooltip':{backgroundColor:'#202832',border:'1px solid #3b4855',color:'#edf3f6'},
   '.cm-lineNumbers .cm-gutterElement':{minWidth:'33px',paddingRight:'12px'}
 },{dark:true})
+const sqlHighlight=HighlightStyle.define([
+  {tag:tags.keyword,color:'#c3a6ed',fontWeight:'600'},
+  {tag:[tags.string,tags.special(tags.string)],color:'#e9c18c'},
+  {tag:[tags.number,tags.integer,tags.float],color:'#8dd8c7'},
+  {tag:[tags.comment,tags.lineComment,tags.blockComment],color:'#82949f',fontStyle:'italic'},
+  {tag:[tags.bool,tags.null,tags.atom],color:'#efadbd'},
+  {tag:[tags.operator,tags.compareOperator,tags.arithmeticOperator],color:'#84ccde'},
+  {tag:[tags.function(tags.variableName),tags.function(tags.name)],color:'#9dc9f1'},
+  {tag:[tags.propertyName,tags.variableName,tags.name],color:'#e2e9ef'},
+  {tag:[tags.punctuation,tags.bracket,tags.separator],color:'#a8bbc7'},
+])
 function iconFor(kind:'table'|'view'){return kind==='view'?<Rows3 size={15}/>:<Table2 size={15}/>}
 function age(date:string){try{return new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',month:'short',day:'numeric'}).format(new Date(date))}catch{return date}}
 function dbError(error:unknown){return error instanceof Error?error.message:String(error)}
@@ -119,7 +132,7 @@ function App(){
   const runCurrent=()=>{const view=viewRef.current;const selected=view?.state.sliceDoc(view.state.selection.main.from,view.state.selection.main.to);void executeQuery(selected?.trim()?selected:active.sql)}
   runRef.current=runCurrent
   useEffect(()=>{const handle=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!e.defaultPrevented){e.preventDefault();runRef.current()}};window.addEventListener('keydown',handle);return()=>window.removeEventListener('keydown',handle)},[])
-  const extensions=useMemo(()=>[sql({dialect:SQLite,schema:Object.fromEntries(schema.map(t=>[t.name,t.columns.map(c=>c.name)]))}),keymap.of([{key:'Mod-Enter',run:()=>{runRef.current();return true}}]),EditorView.lineWrapping],[schema])
+  const extensions=useMemo(()=>[sql({dialect:SQLite,schema:Object.fromEntries(schema.map(t=>[t.name,t.columns.map(c=>c.name)]))}),syntaxHighlighting(sqlHighlight),keymap.of([{key:'Mod-Enter',run:()=>{runRef.current();return true}}]),EditorView.contentAttributes.of({'aria-label':'SQL editor'}),EditorView.lineWrapping],[schema])
   function updateSQL(value:string){setTabs(prev=>prev.map(t=>t.id===active.id?{...t,sql:value}:t))}
   function selectTab(id:string){setActiveId(id);setSelection(false)}
   function createTab(tab:QueryTab=emptyTab()){setTabs(prev=>[...prev,tab]);selectTab(tab.id)}
@@ -167,7 +180,7 @@ function App(){
       {sidebarOpen&&<button className="backdrop" aria-label="Close database explorer" onClick={()=>setSidebarOpen(false)}/>}
       <aside className={'sidebar '+(sidebarOpen?'open':'')}>
         <div className="sidebar-title"><div><h2>Workspace</h2><p>Local SQLite database</p></div><button className="icon-btn" title="Reset sample database" aria-label="Reset sample database" disabled={busy} onClick={resetSample}><RefreshCcw size={15}/></button></div>
-        <div className="db-card"><div className="db-icon"><Database size={19}/></div><div><strong>{databaseName}</strong><span>{tableCount} tables · {viewCount} views</span></div><span className="live-dot" title="Local database"/></div>
+        <div className="db-card"><div className="db-icon"><Database size={19}/></div><div><strong>{databaseName}</strong><span>{tableCount} {tableCount===1?'table':'tables'} · {viewCount} {viewCount===1?'view':'views'}</span></div><span className="live-dot" title="Local database"/></div>
         <div className="sidebar-tabs" role="tablist" aria-label="Explorer mode"><button role="tab" aria-selected={sideTab==='schema'} className={sideTab==='schema'?'active':''} onClick={()=>setSideTab('schema')}>Schema</button><button role="tab" aria-selected={sideTab==='examples'} className={sideTab==='examples'?'active':''} onClick={()=>setSideTab('examples')}>Examples</button><button role="tab" aria-selected={sideTab==='history'} className={sideTab==='history'?'active':''} onClick={()=>setSideTab('history')}>History</button></div>
         <div className="sidebar-content">
           {sideTab==='schema'&&<><label className="search-box"><Search size={14}/><input type="search" value={schemaSearch} onChange={e=>setSchemaSearch(e.target.value)} aria-label="Search schema" placeholder="Search tables and columns"/></label><div className="section-label">DATABASE OBJECTS <span>{schema.length}</span></div>
